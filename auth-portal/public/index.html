@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desktop App Auth Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-white flex items-center gap-2">
+            Desktop Auth Portal
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono font-medium">v1.0</span>
+          </span>
+          <p class="text-xs text-slate-400">Local Desktop App Authentication Service</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>API Online (Port 4000)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="border-b border-slate-800 bg-slate-950/40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-2 overflow-x-auto py-2">
+      <button onclick="switchTab('authorize')" id="tab-btn-authorize" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors bg-indigo-600 text-white shadow-sm">
+        <i data-lucide="key" class="w-4 h-4"></i>
+        Authorize Device
+      </button>
+      <button onclick="switchTab('sessions')" id="tab-btn-sessions" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+        <i data-lucide="laptop" class="w-4 h-4"></i>
+        Connected Apps
+        <span id="sessions-count-badge" class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+      </button>
+      <button onclick="switchTab('simulator')" id="tab-btn-simulator" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+        <i data-lucide="play-circle" class="w-4 h-4"></i>
+        Desktop Client Simulator
+      </button>
+      <button onclick="switchTab('docs')" id="tab-btn-docs" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        API Documentation
+      </button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+    <!-- TAB 1: AUTHORIZE DEVICE -->
+    <section id="tab-authorize" class="tab-content max-w-xl mx-auto">
+      <div class="bg-slate-800/50 border border-slate-700/80 rounded-2xl p-6 sm:p-8 backdrop-blur-sm shadow-xl">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 mx-auto flex items-center justify-center mb-3">
+            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Authorize Desktop App</h2>
+          <p class="text-sm text-slate-400 mt-1">Enter the 8-character user code shown on your locally running desktop application.</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">User Authorization Code</label>
+            <div class="relative">
+              <input
+                type="text"
+                id="user-code-input"
+                placeholder="MAE-XXXX"
+                maxlength="9"
+                class="w-full text-center font-mono text-2xl tracking-widest uppercase bg-slate-900 border border-slate-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 placeholder:text-slate-600 transition"
+                oninput="handleCodeInput(this)"
+              />
+              <button
+                type="button"
+                onclick="verifyCode()"
+                id="check-code-btn"
+                class="absolute right-2 top-2 bottom-2 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold uppercase tracking-wider transition flex items-center gap-1.5"
+              >
+                <span>Verify</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <p id="code-status-msg" class="text-xs text-slate-400 mt-2 min-h-[1.25rem]"></p>
+          </div>
+
+          <div id="device-details-card" class="hidden bg-slate-900/90 border border-slate-700 rounded-xl p-5 space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                  <i data-lucide="terminal" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 id="detail-app-name" class="font-semibold text-white">Mae Desktop App</h4>
+                  <p id="detail-platform" class="text-xs text-slate-400">Windows • Desktop Client</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-medium flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                Pending Approval
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs border-t border-slate-800 pt-3">
+              <div>
+                <span class="text-slate-500 block">IP Address:</span>
+                <span id="detail-ip" class="font-mono text-slate-300">127.0.0.1</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Expires in:</span>
+                <span id="detail-expires" class="font-mono text-amber-400">9m 50s</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-800/80 rounded-lg p-3 border border-slate-700/60 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[10px]">
+                  M
+                </div>
+                <div>
+                  <span class="font-medium text-slate-200">Mae User</span>
+                  <span class="text-slate-400 block text-[11px]">mae@example.com</span>
+                </div>
+              </div>
+              <span class="text-[11px] text-emerald-400 font-medium">Logged In</span>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+              <button
+                type="button"
+                onclick="submitAuthorization('deny')"
+                id="deny-btn"
+                class="flex-1 py-2.5 px-4 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-sm font-semibold transition"
+              >
+                Deny
+              </button>
+              <button
+                type="button"
+                onclick="submitAuthorization('approve')"
+                id="approve-btn"
+                class="flex-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2"
+              >
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                Authorize Access
+              </button>
+            </div>
+          </div>
+
+          <div id="auth-success-banner" class="hidden bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-5 text-center space-y-2">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center">
+              <i data-lucide="check" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-semibold text-emerald-300 text-base">Desktop App Authorized!</h4>
+            <p class="text-xs text-slate-300">
+              Your locally running desktop application has received its access token and is now successfully logged in. You can return to your desktop app.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONNECTED SESSIONS -->
+    <section id="tab-sessions" class="tab-content hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Active Desktop Sessions</h2>
+          <p class="text-sm text-slate-400">Desktop applications currently authenticated with access tokens.</p>
+        </div>
+        <button onclick="loadSessions()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center gap-2 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          Refresh List
+        </button>
+      </div>
+      <div id="sessions-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: SIMULATOR -->
+    <section id="tab-simulator" class="tab-content hidden space-y-6">
+      <div class="bg-slate-800/40 border border-slate-700/80 rounded-2xl p-6 sm:p-8 backdrop-blur-sm">
+        <div class="flex items-start justify-between flex-wrap gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+              <i data-lucide="monitor" class="w-6 h-6 text-indigo-400"></i>
+              Interactive Desktop Client Simulator
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">Test the exact handshake and polling flow right here in your browser!</p>
+          </div>
+          <button
+            onclick="startDesktopSimulation()"
+            id="start-sim-btn"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/30 transition flex items-center gap-2"
+          >
+            <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+            Launch Test Desktop Client
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Client Simulation State</span>
+                <span id="sim-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-400">Idle</span>
+              </div>
+              <div id="sim-active-card" class="hidden space-y-4">
+                <div class="p-4 rounded-lg bg-slate-800/80 border border-slate-700">
+                  <div class="text-xs text-slate-400 mb-1">Generated User Code:</div>
+                  <div id="sim-code-display" class="font-mono text-3xl font-bold tracking-widest text-indigo-400 mb-2">----</div>
+                  <button onclick="autoApproveSimCode()" class="text-xs px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-medium flex items-center gap-1 transition">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    Switch to Authorize Tab & Approve
+                  </button>
+                </div>
+                <div class="text-xs text-slate-400 space-y-1">
+                  <div>Polling: <span id="sim-poll-count" class="font-mono text-slate-200">0 polls</span></div>
+                  <div>Device Code: <span id="sim-device-code" class="font-mono text-slate-400 text-[10px]">--</span></div>
+                </div>
+              </div>
+
+              <div id="sim-success-card" class="hidden p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 space-y-3">
+                <div class="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  Authenticated Successfully!
+                </div>
+                <div class="text-xs text-slate-300">
+                  Access Token:
+                  <div id="sim-token-display" class="mt-1 p-2 rounded bg-slate-950 font-mono text-emerald-300 text-[11px] break-all border border-slate-800">--</div>
+                </div>
+                <div class="text-xs text-slate-400">
+                  Logged in as: <span id="sim-user-display" class="text-white font-medium">--</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-800">
+              <span class="text-[11px] font-mono uppercase text-slate-500 block mb-1">Desktop Console Log:</span>
+              <div id="sim-console" class="h-40 overflow-y-auto bg-slate-950 p-3 rounded-lg font-mono text-[11px] text-slate-300 space-y-1 border border-slate-800">
+                <div class="text-slate-500">[System] Desktop simulator ready. Click 'Launch Test Desktop Client' to test.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 text-xs">
+            <h4 class="font-semibold text-white text-sm flex items-center gap-2">
+              <i data-lucide="git-merge" class="w-4 h-4 text-indigo-400"></i>
+              How It Works (OAuth 2.0 Device Flow)
+            </h4>
+            <div class="space-y-3 text-slate-400">
+              <p><b class="text-slate-200">1. Desktop App calls Code API:</b> <code>POST /api/auth/device/code</code> receives a <code>user_code</code> and <code>device_code</code>.</p>
+              <p><b class="text-slate-200">2. App opens browser:</b> User visits <code>http://localhost:4000/#authorize?code=MAE-XXXX</code>.</p>
+              <p><b class="text-slate-200">3. App polls API:</b> Desktop polls <code>POST /api/auth/device/poll</code> every 2s.</p>
+              <p><b class="text-slate-200">4. User confirms access:</b> App receives long-lived Bearer access token!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: API DOCS -->
+    <section id="tab-docs" class="tab-content hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-white tracking-tight">Desktop App Authentication API</h2>
+        <p class="text-sm text-slate-400">Drop-in REST endpoints for your Electron, Tauri, Python, Node, C#, or web desktop app.</p>
+      </div>
+      <div class="grid grid-cols-1 gap-6">
+        <div class="bg-slate-800/40 border border-slate-700/80 rounded-xl p-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="px-2.5 py-1 rounded bg-indigo-600/20 text-indigo-400 font-mono text-xs font-semibold border border-indigo-500/30">POST</span>
+            <code class="text-sm font-semibold text-white">/api/auth/device/code</code>
+          </div>
+          <p class="text-xs text-slate-400">Body: <code>{"app_name": "My Desktop App", "platform": "Windows"}</code></p>
+        </div>
+        <div class="bg-slate-800/40 border border-slate-700/80 rounded-xl p-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="px-2.5 py-1 rounded bg-indigo-600/20 text-indigo-400 font-mono text-xs font-semibold border border-indigo-500/30">POST</span>
+            <code class="text-sm font-semibold text-white">/api/auth/device/poll</code>
+          </div>
+          <p class="text-xs text-slate-400">Body: <code>{"device_code": "dc_..."}</code></p>
+        </div>
+        <div class="bg-slate-800/40 border border-slate-700/80 rounded-xl p-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="px-2.5 py-1 rounded bg-emerald-600/20 text-emerald-400 font-mono text-xs font-semibold border border-emerald-500/30">GET</span>
+            <code class="text-sm font-semibold text-white">/api/auth/verify</code>
+          </div>
+          <p class="text-xs text-slate-400">Headers: <code>Authorization: Bearer &lt;token&gt;</code></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-400', 'hover:text-slate-200', 'hover:bg-slate-800/60');
+      });
+
+      const activeSection = document.getElementById(`tab-${tabId}`);
+      const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+      if (activeSection) activeSection.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.add('active', 'bg-indigo-600', 'text-white', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-400', 'hover:text-slate-200', 'hover:bg-slate-800/60');
+      }
+      if (tabId === 'sessions') loadSessions();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.split('?')[1]);
+      const code = urlParams.get('code') || hashParams.get('code');
+      if (code) {
+        switchTab('authorize');
+        const input = document.getElementById('user-code-input');
+        input.value = code.toUpperCase();
+        verifyCode();
+      }
+      loadSessions();
+    });
+
+    function handleCodeInput(input) {
+      let val = input.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (val.length === 3 && !val.includes('-')) val = val + '-';
+      input.value = val;
+    }
+
+    async function verifyCode() {
+      const input = document.getElementById('user-code-input');
+      const code = input.value.trim().toUpperCase();
+      const statusMsg = document.getElementById('code-status-msg');
+      const detailsCard = document.getElementById('device-details-card');
+
+      if (!code) {
+        statusMsg.innerText = 'Please enter a code';
+        statusMsg.className = 'text-xs text-rose-400 mt-2';
+        return;
+      }
+      statusMsg.innerText = 'Checking code...';
+      statusMsg.className = 'text-xs text-indigo-400 mt-2';
+
+      try {
+        const res = await fetch(`/api/auth/device/check-code/${code}`);
+        const data = await res.json();
+        if (res.ok && data.valid) {
+          statusMsg.innerText = '✓ Valid authorization request found';
+          statusMsg.className = 'text-xs text-emerald-400 mt-2';
+          document.getElementById('detail-app-name').innerText = data.app_name;
+          document.getElementById('detail-platform').innerText = `${data.platform} • Local Client`;
+          document.getElementById('detail-ip').innerText = data.ip || '127.0.0.1';
+          document.getElementById('detail-expires').innerText = `${Math.floor(data.expires_in / 60)}m ${data.expires_in % 60}s`;
+          detailsCard.classList.remove('hidden');
+          document.getElementById('auth-success-banner').classList.add('hidden');
+        } else {
+          statusMsg.innerText = `✗ ${data.error || 'Code not found or expired'}`;
+          statusMsg.className = 'text-xs text-rose-400 mt-2';
+          detailsCard.classList.add('hidden');
+        }
+      } catch (err) {
+        statusMsg.innerText = 'Could not reach auth server.';
+        statusMsg.className = 'text-xs text-rose-400 mt-2';
+      }
+    }
+
+    async function submitAuthorization(action) {
+      const code = document.getElementById('user-code-input').value.trim().toUpperCase();
+      const detailsCard = document.getElementById('device-details-card');
+      const successBanner = document.getElementById('auth-success-banner');
+      const statusMsg = document.getElementById('code-status-msg');
+
+      try {
+        const res = await fetch('/api/auth/device/authorize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, action })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          detailsCard.classList.add('hidden');
+          if (action === 'approve') {
+            successBanner.classList.remove('hidden');
+            statusMsg.innerText = '';
+          } else {
+            statusMsg.innerText = 'Desktop app access was rejected.';
+            statusMsg.className = 'text-xs text-amber-400 mt-2';
+          }
+          loadSessions();
+        } else {
+          alert(data.error || 'Failed to process request');
+        }
+      } catch (err) {
+        alert('Error connecting to auth server');
+      }
+    }
+
+    async function loadSessions() {
+      try {
+        const res = await fetch('/api/auth/sessions');
+        const data = await res.json();
+        const container = document.getElementById('sessions-container');
+        const badge = document.getElementById('sessions-count-badge');
+        badge.innerText = data.sessions.length;
+
+        if (data.sessions.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full bg-slate-800/30 border border-slate-800 rounded-xl p-8 text-center text-slate-500 text-sm">
+              <i data-lucide="laptop" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+              No desktop apps are currently authenticated.
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = data.sessions.map(s => `
+          <div class="bg-slate-800/50 border border-slate-700/80 rounded-xl p-5 flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                  <i data-lucide="monitor" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-white text-sm">${s.app_name}</h4>
+                  <p class="text-xs text-slate-400">${s.platform} • IP: ${s.ip}</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-mono">Active</span>
+            </div>
+            <div class="text-xs text-slate-400 border-t border-slate-800 pt-3 space-y-1">
+              <div>User: <span class="text-slate-200 font-medium">${s.user_name} (${s.user_email})</span></div>
+              <div>Token: <span class="font-mono text-slate-500">${s.token_preview}</span></div>
+            </div>
+            <button onclick="revokeSession('${s.id}')" class="w-full py-2 px-3 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold border border-rose-500/20 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Revoke Desktop Access
+            </button>
+          </div>
+        `).join('');
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function revokeSession(id) {
+      if (!confirm("Revoke access for this desktop app?")) return;
+      await fetch(`/api/auth/sessions/${id}/revoke`, { method: 'POST' });
+      loadSessions();
+    }
+
+    let simPollTimer = null;
+    let simDeviceCode = null;
+    let simUserCode = null;
+    let simPollCount = 0;
+
+    function simLog(msg, type = 'info') {
+      const consoleEl = document.getElementById('sim-console');
+      const time = new Date().toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = type === 'success' ? 'text-emerald-400 font-semibold' : type === 'warn' ? 'text-amber-400' : 'text-slate-300';
+      div.innerText = `[${time}] ${msg}`;
+      consoleEl.appendChild(div);
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    async function startDesktopSimulation() {
+      clearInterval(simPollTimer);
+      simPollCount = 0;
+      document.getElementById('sim-status-pill').innerText = 'Initializing...';
+      document.getElementById('sim-active-card').classList.remove('hidden');
+      document.getElementById('sim-success-card').classList.add('hidden');
+      simLog("POST /api/auth/device/code (Requesting device authorization)");
+
+      const res = await fetch('/api/auth/device/code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ app_name: 'Mae Local Desktop Client', platform: 'Windows (Electron/Tauri)' })
+      });
+      const data = await res.json();
+      simDeviceCode = data.device_code;
+      simUserCode = data.user_code;
+      document.getElementById('sim-code-display').innerText = data.user_code;
+      document.getElementById('sim-device-code').innerText = data.device_code.substring(0, 16) + '...';
+      document.getElementById('sim-status-pill').innerText = 'Polling API...';
+      simLog(`Received User Code: ${data.user_code}`);
+      simPollTimer = setInterval(pollSimulator, data.interval * 1000);
+    }
+
+    async function pollSimulator() {
+      if (!simDeviceCode) return;
+      simPollCount++;
+      document.getElementById('sim-poll-count').innerText = `${simPollCount} polls`;
+      const res = await fetch('/api/auth/device/poll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device_code: simDeviceCode })
+      });
+      const data = await res.json();
+      if (data.status === 'pending') {
+        simLog(`[Poll #${simPollCount}] Authorization pending...`);
+      } else if (data.status === 'approved') {
+        clearInterval(simPollTimer);
+        simLog(`🎉 [Poll #${simPollCount}] APPROVED! Token: ${data.access_token.substring(0, 12)}...`, 'success');
+        document.getElementById('sim-status-pill').innerText = 'Authenticated';
+        document.getElementById('sim-token-display').innerText = data.access_token;
+        document.getElementById('sim-user-display').innerText = `${data.user.name} (${data.user.email})`;
+        document.getElementById('sim-success-card').classList.remove('hidden');
+        loadSessions();
+      }
+    }
+
+    function autoApproveSimCode() {
+      if (!simUserCode) return;
+      switchTab('authorize');
+      const input = document.getElementById('user-code-input');
+      input.value = simUserCode;
+      verifyCode();
+    }
+  </script>
+</body>
+</html>

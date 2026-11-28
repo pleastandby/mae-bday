@@ -4,6 +4,8 @@
 
 A minimal, warm, and interactive birthday website created for Mae with React, Vite, Tailwind CSS, and Framer Motion.
 
+🌐 **Live URL:** [https://mae-bday.web.app](https://mae-bday.web.app)
+
 ---
 
 ## ✨ Features & Scenes
@@ -20,6 +22,7 @@ A minimal, warm, and interactive birthday website created for Mae with React, Vi
 - **Scene 06 — One Last Little Surprise**: Interactive gift box that unwraps with confetti and chime sounds, revealing a special achievement unlocked badge.
 - **Scene 07 — The Final Screen**: Clean birthday wishes and a smooth replay button to relive the experience anytime.
 - **Ambient Melody Player**: Floating audio toggle that plays a gentle pentatonic lullaby using Web Audio API (no external audio files required).
+- **Desktop App Auth Portal (`auth-portal/`)**: Local OAuth 2.0 device flow authentication service and web portal for desktop applications.
 
 ---
 
@@ -37,7 +40,25 @@ Create an optimized production build:
 ```bash
 npm run build
 ```
-The compiled files will be in the `dist/` directory, ready to deploy to Netlify, Vercel, or GitHub Pages.
+
+### 3. Deploying to Firebase Hosting
+```bash
+firebase deploy --only hosting:mae-bday
+```
+Site is deployed directly to [https://mae-bday.web.app](https://mae-bday.web.app).
+
+---
+
+## 🔐 Desktop App Auth Portal
+
+Located in [`auth-portal/`](./auth-portal):
+```bash
+cd auth-portal
+npm install
+npm start
+```
+- **Web Portal:** [http://localhost:4000](http://localhost:4000)
+- **REST API:** `http://localhost:4000/api/auth`
 
 ---
 

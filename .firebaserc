@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "kerf-70d15"
+  },
+  "targets": {
+    "kerf-70d15": {
+      "hosting": {
+        "mae-bday": [
+          "mae-bday"
+        ]
+      }
+    }
+  }
+}

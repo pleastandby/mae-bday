@@ -1,0 +1,16 @@
+{
+  "name": "mae-desktop-auth-portal",
+  "version": "1.0.0",
+  "description": "Authentication Portal and REST API for Desktop Apps",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test-client": "node test-desktop-client.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
